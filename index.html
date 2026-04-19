@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f7f5f2;
+      --surface:   #ffffff;
+      --ink:       #1a1814;
+      --muted:     #8a8278;
+      --accent:    #c9a96e;
+      --accent2:   #3d5a80;
+      --shadow-sm: 0 2px 12px rgba(0,0,0,.06);
+      --shadow-md: 0 8px 40px rgba(0,0,0,.12);
+      --shadow-lg: 0 24px 80px rgba(0,0,0,.22);
+      --radius:    28px;
+      --font-head: 'Playfair Display', Georgia, serif;
+      --font-body: 'DM Sans', sans-serif;
+      --transition: .38s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ─────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* ── Layout ────────────────────────────────────── */
+    .page {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 64px 24px 80px;
+      min-height: 100vh;
+    }
+
+    /* ── Header ────────────────────────────────────── */
+    .header { text-align: center; margin-bottom: 56px; }
+
+    .header__eyebrow {
+      display: inline-block;
+      font-size: 11px; font-weight: 500; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .header__title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 400; line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .header__sub {
+      font-size: 15px; font-weight: 300; color: var(--muted);
+      max-width: 440px; line-height: 1.65;
+    }
+
+    /* ── Carousel wrapper ──────────────────────────── */
+    .carousel-section {
+      width: 100%; max-width: 960px;
+      display: flex; flex-direction: column; align-items: center; gap: 40px;
+    }
+
+    .carousel-track-wrapper {
+      width: 100%; overflow: hidden;
+      position: relative;
+    }
+
+    .carousel-track {
+      display: flex; gap: 28px;
+      transition: transform var(--transition);
+      will-change: transform;
+      padding: 20px 4px 28px;
+    }
+
+    /* ── Phone card ────────────────────────────────── */
+    .phone-card {
+      flex: 0 0 auto;
+      display: flex; flex-direction: column; align-items: center; gap: 20px;
+      cursor: pointer;
+      transition: transform var(--transition);
+    }
+
+    .phone-card:hover { transform: translateY(-6px); }
+
+    .phone-frame {
+      position: relative;
+      width: 190px;
+      background: var(--surface);
+      border-radius: 36px;
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+      transition: box-shadow var(--transition);
+    }
+
+    .phone-card:hover .phone-frame {
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Notch */
+    .phone-frame::before {
+      content: '';
+      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      width: 60px; height: 6px;
+      background: #e0ddd9;
+      border-radius: 99px;
+      z-index: 2;
+    }
+
+    .phone-screen {
+      width: 100%;
+      aspect-ratio: 9/19.5;
+      border-radius: 26px;
+      object-fit: cover;
+      display: block;
+      background: #e8e4df;
+      /* Placeholder gradient — replace with real <img> */
+      background-image: var(--ph-gradient, linear-gradient(145deg,#ddd8d2,#c5bfb8));
+    }
+
+    /* Screenshot label */
+    .phone-label {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+
+    .phone-label__name {
+      font-size: 13px; font-weight: 600; color: var(--ink);
+      letter-spacing: .01em;
+    }
+
+    .phone-label__desc {
+      font-size: 12px; font-weight: 300; color: var(--muted);
+      text-align: center; max-width: 140px; line-height: 1.45;
+    }
+
+    /* Active indicator dot */
+    .phone-card.is-active .phone-frame {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* ── Navigation ────────────────────────────────── */
+    .nav-row {
+      display: flex; align-items: center; gap: 20px;
+    }
+
+    .nav-btn {
+      width: 48px; height: 48px;
+      border: 1.5px solid rgba(0,0,0,.1);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 18px; line-height: 1;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: background var(--transition), border-color var(--transition), transform .18s;
+      user-select: none;
+    }
+
+    .nav-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .nav-btn:active { transform: scale(.92); }
+    .nav-btn:disabled { opacity: .28; pointer-events: none; }
+
+    /* Dots */
+    .dots {
+      display: flex; gap: 8px; align-items: center;
+    }
+
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(0,0,0,.18);
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+
+    .dot.is-active {
+      background: var(--accent);
+      width: 22px; border-radius: 99px;
+    }
+
+    /* ── Modal ─────────────────────────────────────── */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(15,13,10,.72);
+      backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1; pointer-events: all;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 28px 24px 32px;
+      max-width: 340px; width: 100%;
+      display: flex; flex-direction: column; align-items: center; gap: 20px;
+      box-shadow: var(--shadow-lg);
+      transform: scale(.9) translateY(20px);
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .modal-backdrop.is-open .modal-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 270px;
+      background: #f0ede9;
+      border-radius: 44px;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-phone-frame::before {
+      content: '';
+      position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+      width: 70px; height: 7px;
+      background: #dddad6;
+      border-radius: 99px;
+      z-index: 2;
+    }
+
+    .modal-screen {
+      width: 100%;
+      aspect-ratio: 9/19.5;
+      border-radius: 32px;
+      object-fit: cover;
+      background: #e8e4df;
+      background-image: var(--ph-gradient, linear-gradient(145deg,#ddd8d2,#c5bfb8));
+      display: block;
+    }
+
+    .modal-info { text-align: center; }
+
+    .modal-info h3 {
+      font-family: var(--font-head);
+      font-size: 1.3rem; font-weight: 400;
+      margin-bottom: 6px;
+    }
+
+    .modal-info p {
+      font-size: 13px; color: var(--muted); line-height: 1.5;
+    }
+
+    .modal-close {
+      position: absolute; top: 18px; right: 18px;
+      width: 36px; height: 36px; border-radius: 50%;
+      border: none; background: rgba(255,255,255,.12);
+      color: #fff; font-size: 18px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+
+    .modal-close:hover { background: rgba(255,255,255,.22); }
+
+    .modal-nav {
+      display: flex; gap: 12px;
+    }
+
+    .modal-nav-btn {
+      padding: 8px 22px;
+      border: 1.5px solid rgba(0,0,0,.12);
+      border-radius: 99px;
+      background: transparent;
+      font-family: var(--font-body);
+      font-size: 13px; font-weight: 500;
+      color: var(--ink); cursor: pointer;
+      transition: all .2s;
+    }
+
+    .modal-nav-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* ── Responsive ────────────────────────────────── */
+    @media (max-width: 600px) {
+      .page { padding: 48px 16px 64px; }
+      .header { margin-bottom: 40px; }
+      .phone-frame { width: 160px; }
+      .carousel-track { gap: 20px; padding: 16px 2px 24px; }
+    }
+
+    /* ── Entry animation ───────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .header { animation: fadeUp .6s ease both; }
+    .carousel-section { animation: fadeUp .7s .1s ease both; }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- Header -->
+    <header class="header">
+      <span class="header__eyebrow">App Preview</span>
+      <h1 class="header__title">See it in action</h1>
+      <p class="header__sub">Browse every screen of the experience — crafted for clarity, speed, and delight.</p>
+    </header>
+
+    <!-- Carousel -->
+    <section class="carousel-section" aria-label="Screenshot gallery">
+
+      <div class="carousel-track-wrapper" id="trackWrapper">
+        <div class="carousel-track" id="track">
+          <!-- Cards injected by JS -->
+        </div>
+      </div>
+
+      <!-- Nav row -->
+      <div class="nav-row">
+        <button class="nav-btn" id="btnPrev" aria-label="Previous">&#8592;</button>
+        <div class="dots" id="dots"></div>
+        <button class="nav-btn" id="btnNext" aria-label="Next">&#8594;</button>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-label="Screenshot detail">
+    <button class="modal-close" id="modalClose" aria-label="Close">&#x2715;</button>
+    <div class="modal-box">
+      <div class="modal-phone-frame">
+        <div class="modal-screen" id="modalScreen"></div>
+      </div>
+      <div class="modal-info">
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc"></p>
+      </div>
+      <div class="modal-nav">
+        <button class="modal-nav-btn" id="modalPrev">&#8592; Prev</button>
+        <button class="modal-nav-btn" id="modalNext">Next &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ─────────────────────────────────────────────────
+       SCREENSHOT DATA
+       Replace `gradient` with `image: 'path/to/screenshot.png'`
+       to show real screenshots.
+    ──────────────────────────────────────────────────*/
+    const screenshots = [
+      {
+        name: 'Splash Screen',
+        desc: 'Animated brand entry with logo reveal',
+        gradient: 'linear-gradient(145deg, #1a1a2e, #16213e)',
+      },
+      {
+        name: 'Onboarding',
+        desc: 'Guided setup flow for new users',
+        gradient: 'linear-gradient(145deg, #0f3460, #533483)',
+      },
+      {
+        name: 'Login',
+        desc: 'Secure sign-in with social auth options',
+        gradient: 'linear-gradient(145deg, #e94560, #0f3460)',
+      },
+      {
+        name: 'Home',
+        desc: 'Personalised feed and quick actions',
+        gradient: 'linear-gradient(145deg, #c9a96e, #a07850)',
+      },
+      {
+        name: 'Explore',
+        desc: 'Discover content by category and search',
+        gradient: 'linear-gradient(145deg, #3d5a80, #98c1d9)',
+      },
+      {
+        name: 'Detail View',
+        desc: 'Rich media with contextual actions',
+        gradient: 'linear-gradient(145deg, #2d6a4f, #52b788)',
+      },
+      {
+        name: 'Profile',
+        desc: 'User stats, settings, and preferences',
+        gradient: 'linear-gradient(145deg, #6b2d7a, #c77dff)',
+      },
+      {
+        name: 'Notifications',
+        desc: 'Real-time alerts and activity log',
+        gradient: 'linear-gradient(145deg, #4a4e69, #9a8c98)',
+      },
+    ];
+
+    /* ──────────────────────────────────────────────── */
+
+    const track    = document.getElementById('track');
+    const dotsEl   = document.getElementById('dots');
+    const btnPrev  = document.getElementById('btnPrev');
+    const btnNext  = document.getElementById('btnNext');
+    const modal    = document.getElementById('modal');
+    const modalClose  = document.getElementById('modalClose');
+    const modalScreen = document.getElementById('modalScreen');
+    const modalTitle  = document.getElementById('modalTitle');
+    const modalDesc   = document.getElementById('modalDesc');
+    const modalPrev   = document.getElementById('modalPrev');
+    const modalNext   = document.getElementById('modalNext');
+
+    let currentIndex  = 0;
+    let modalIndex    = 0;
+    let visibleCount  = getVisibleCount();
+
+    /* ── Build cards ─────────────────────────────── */
+    function buildCards () {
+      track.innerHTML = '';
+      dotsEl.innerHTML = '';
+
+      screenshots.forEach((s, i) => {
+        // Card
+        const card = document.createElement('div');
+        card.className = 'phone-card';
+        card.dataset.index = i;
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `View ${s.name}`);
+
+        const frame = document.createElement('div');
+        frame.className = 'phone-frame';
+
+        const screen = document.createElement('div');
+        screen.className = 'phone-screen';
+
+        if (s.image) {
+          // Real screenshot
+          const img = document.createElement('img');
+          img.src = s.image;
+          img.alt = s.name;
+          img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:26px;display:block;';
+          screen.appendChild(img);
+        } else {
+          screen.style.backgroundImage = s.gradient;
+        }
+
+        frame.appendChild(screen);
+
+        const label = document.createElement('div');
+        label.className = 'phone-label';
+        label.innerHTML = `<span class="phone-label__name">${s.name}</span><span class="phone-label__desc">${s.desc}</span>`;
+
+        card.appendChild(frame);
+        card.appendChild(label);
+        track.appendChild(card);
+
+        card.addEventListener('click',  () => openModal(i));
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openModal(i); });
+
+        // Dot
+        const dot = document.createElement('button');
+        dot.className = 'dot';
+        dot.setAttribute('aria-label', `Go to ${s.name}`);
+        dot.addEventListener('click', () => goTo(i));
+        dotsEl.appendChild(dot);
+      });
+
+      updateCarousel();
+    }
+
+    /* ── Carousel logic ──────────────────────────── */
+    function getVisibleCount () {
+      return window.innerWidth <= 480 ? 2 : window.innerWidth <= 768 ? 3 : 4;
+    }
+
+    function cardWidth () {
+      const card = track.querySelector('.phone-card');
+      if (!card) return 218;
+      return card.offsetWidth + 28; // card + gap
+    }
+
+    function goTo (index) {
+      const maxIndex = Math.max(0, screenshots.length - visibleCount);
+      currentIndex = Math.min(Math.max(index, 0), maxIndex);
+      updateCarousel();
+    }
+
+    function updateCarousel () {
+      const offset = currentIndex * cardWidth();
+      track.style.transform = `translateX(-${offset}px)`;
+
+      // Active card highlight
+      const cards = track.querySelectorAll('.phone-card');
+      cards.forEach((c, i) => {
+        c.classList.toggle('is-active', i >= currentIndex && i < currentIndex + visibleCount);
+      });
+
+      // Dots
+      const dots = dotsEl.querySelectorAll('.dot');
+      dots.forEach((d, i) => d.classList.toggle('is-active', i === currentIndex));
+
+      // Buttons
+      btnPrev.disabled = currentIndex === 0;
+      btnNext.disabled = currentIndex >= screenshots.length - visibleCount;
+    }
+
+    btnPrev.addEventListener('click', () => goTo(currentIndex - 1));
+    btnNext.addEventListener('click', () => goTo(currentIndex + 1));
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (modal.classList.contains('is-open')) return;
+      if (e.key === 'ArrowLeft')  goTo(currentIndex - 1);
+      if (e.key === 'ArrowRight') goTo(currentIndex + 1);
+    });
+
+    // Touch/swipe
+    let touchStartX = 0;
+    track.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    track.addEventListener('touchend', e => {
+      const dx = touchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(dx) > 40) goTo(currentIndex + (dx > 0 ? 1 : -1));
+    });
+
+    /* ── Modal ───────────────────────────────────── */
+    function openModal (index) {
+      modalIndex = index;
+      renderModal();
+      modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      modalClose.focus();
+    }
+
+    function closeModal () {
+      modal.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    function renderModal () {
+      const s = screenshots[modalIndex];
+      modalTitle.textContent = s.name;
+      modalDesc.textContent  = s.desc;
+
+      if (s.image) {
+        modalScreen.style.backgroundImage = '';
+        modalScreen.innerHTML = `<img src="${s.image}" alt="${s.name}" style="width:100%;height:100%;object-fit:cover;border-radius:32px;display:block;" />`;
+      } else {
+        modalScreen.innerHTML = '';
+        modalScreen.style.backgroundImage = s.gradient;
+      }
+
+      modalPrev.disabled = modalIndex === 0;
+      modalNext.disabled = modalIndex === screenshots.length - 1;
+    }
+
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    modalPrev.addEventListener('click', () => { if (modalIndex > 0) { modalIndex--; renderModal(); } });
+    modalNext.addEventListener('click', () => { if (modalIndex < screenshots.length - 1) { modalIndex++; renderModal(); } });
+
+    document.addEventListener('keydown', e => {
+      if (!modal.classList.contains('is-open')) return;
+      if (e.key === 'Escape')     closeModal();
+      if (e.key === 'ArrowLeft')  { if (modalIndex > 0) { modalIndex--; renderModal(); } }
+      if (e.key === 'ArrowRight') { if (modalIndex < screenshots.length - 1) { modalIndex++; renderModal(); } }
+    });
+
+    /* ── Resize ──────────────────────────────────── */
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        visibleCount = getVisibleCount();
+        goTo(currentIndex);
+      }, 120);
+    });
+
+    /* ── Init ────────────────────────────────────── */
+    buildCards();
+  </script>
+</body>
+</html>
