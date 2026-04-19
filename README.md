@@ -21,3 +21,21 @@
 ```
 
 If `image` is present it uses that; otherwise it falls back to the gradient placeholder — so you can replace them one by one as you go.
+
+Now I have a clear picture. I'll add the GitHub button in the header and a footer with LinkedIn + personal website links.Done! Here's what was added:
+
+**GitHub button** — sits right below the subtitle in the header, dark pill-shaped with the GitHub mark icon. Just replace the `href`:
+```html
+href="https://github.com/YOUR_USERNAME/YOUR_REPO"
+```
+
+**Footer section** at the bottom with two buttons:
+- **LinkedIn** — blue branded button with the LinkedIn logo
+- **Portfolio** — clean outlined button with a globe icon
+
+To personalise, find these three placeholders in the HTML and swap them out:
+```html
+href="https://linkedin.com/in/YOUR_PROFILE"
+href="https://yourwebsite.com"
+Your Name
+```
